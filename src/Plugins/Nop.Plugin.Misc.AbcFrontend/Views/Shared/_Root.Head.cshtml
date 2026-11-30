@@ -137,6 +137,42 @@
     @await Component.InvokeAsync("Widget", new { widgetZone = "head_html_tag_after_css_files_pavilion" })
     @NopHtml.GenerateCssFiles()
     @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeadHtmlTag })
+    @{
+        // Marketing pixels: each one renders only on its own page.
+        var pixelPath = (Context.Request.Path.Value ?? string.Empty).TrimEnd('/');
+        var isPixelHomePage = pixelPath.Length == 0;
+        var isPixelSaveMorePage = string.Equals(pixelPath, "/save-more-event", StringComparison.OrdinalIgnoreCase);
+    }
+    @if (isPixelHomePage)
+    {
+        <script>
+          (function(w, d, n){
+              if (w.MAI) return;
+              w.MAI = w.MAI || {emit: function() {(w.MAI.q = w.MAI.q || []).push(arguments);}};
+              var e = d.createElement(n); e.async = 1;
+              e.src = 'https://cdn.mgln.ai/pixel.min.js';
+              var s = d.getElementsByTagName(n)[0];
+              s.parentNode.insertBefore(e, s);
+          })(window, document, 'script');
+          MAI.emit('conf', '01a1cb99659d7454b86fb1d681029884');
+          MAI.emit('view');
+        </script>
+    }
+    @if (isPixelSaveMorePage)
+    {
+        <script>
+        (function(w, d, n){
+            if (w.MAI) return;
+            w.MAI = w.MAI || {emit: function() {(w.MAI.q = w.MAI.q || []).push(arguments);}};
+            var e = d.createElement(n); e.async = 1;
+            e.src = 'https://cdn.mgln.ai/pixel.min.js';
+            var s = d.getElementsByTagName(n)[0];
+            s.parentNode.insertBefore(e, s);
+        })(window, document, 'script');
+        MAI.emit('conf', '01a1cb99659d7454b86fb1d681029884');
+        MAI.emit('lead', [PLACEHOLDER_VALUE], "[PLACEHOLDER_CURRENCY]");
+        </script>
+    }
     @NopHtml.GenerateCanonicalUrls()
     @await Component.InvokeAsync(typeof(NewsRssHeaderLinkViewComponent))
     @await Component.InvokeAsync(typeof(BlogRssHeaderLinkViewComponent))
@@ -689,6 +725,33 @@
             y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
         })(window, document, "clarity", "script", "sewgt4p9qm");
     </script>
+
+    <!-- Begin TVSquared Page Visits Tracking Code -->
+        <script type="text/javascript">
+            var _tvq = window._tvq = window._tvq || [];
+            (function() {
+            var u = (("https:" == document.location.protocol) ?
+                "https://collector-59010.us.tvsquared.com/"
+                :
+                "http://collector-59010.us.tvsquared.com/");
+            _tvq.push(['setSiteId', "TV-4509908190-1"]);
+            _tvq.push(['setTrackerUrl', u + 'tv2track.php']);
+            _tvq.push([function() {
+                this.deleteCustomVariable(5, 'page')
+            }]);
+            _tvq.push(['trackPageView']);
+            var d = document,
+                g = d.createElement('script'),
+                s = d.getElementsByTagName('script')[0];
+            g.type = 'text/javascript';
+            g.defer = true;
+            g.async = true;
+            g.src = u + 'tv2track.js';
+            s.parentNode.insertBefore(g, s);
+            })();
+        </script>
+        <!-- End TVSquared Tracking Code -->
+
 
     <!-- Meta Pixel (with error handling to prevent conflicts) -->
     <script>
