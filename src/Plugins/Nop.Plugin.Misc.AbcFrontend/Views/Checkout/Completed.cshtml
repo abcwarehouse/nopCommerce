@@ -6,6 +6,7 @@
 @using Nop.Services.Catalog
 @using Nop.Web.Models.Checkout
 @using Nop.Web.Framework.Infrastructure
+@using System.Text.Json
 
 @inject ICustomerService _customerService
 @inject IOrderService _orderService
@@ -64,6 +65,28 @@
             console.error("Order items are missing or empty.");
         </script>
     }
+
+    // TVSquared action tag values (Purchase Completion)
+    var tvProductNames = new List<string>();
+    if (orderItems != null)
+    {
+        foreach (var tvItem in orderItems.Take(15))
+        {
+            var tvProduct = await _productService.GetProductByIdAsync(tvItem.ProductId);
+            if (tvProduct != null)
+            {
+                tvProductNames.Add(tvProduct.Name);
+            }
+        }
+    }
+    var tvSessionJson = JsonSerializer.Serialize(new { user = order?.CustomerId.ToString() ?? string.Empty });
+    var tvActionJson = JsonSerializer.Serialize(new
+    {
+        rev = order != null ? order.OrderTotal.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : string.Empty,
+        prod = string.Join("|", tvProductNames),
+        id = Model.CustomOrderNumber ?? string.Empty,
+        promo = string.Empty
+    });
 }
 
 <div class="page checkout-page order-completed-page">
@@ -257,3 +280,33 @@ window.bvCallback = function (BV) {
   });
 };
 </script>
+
+<!-- Begin TVSquared Action Tracking Code (Purchase Completion) -->
+<script type="text/javascript">
+    var _tvq = window._tvq = window._tvq || [];
+    (function() {
+        var session = @Html.Raw(tvSessionJson);
+        var actionname = 'Purchase Completion';
+        var action = @Html.Raw(tvActionJson);
+
+        var u = (("https:" == document.location.protocol) ? "https://collector-59010.us.tvsquared.com/" : "http://collector-59010.us.tvsquared.com/");
+        _tvq.push(['setSiteId', "TV-4509908190-1"]);
+        _tvq.push(['setTrackerUrl', u + 'tv2track.php']);
+        _tvq.push([function() {
+            this.setCustomVariable(5, 'session', JSON.stringify(session), 'visit')
+        }]);
+        _tvq.push([function() {
+            this.setCustomVariable(5, actionname, JSON.stringify(action), 'page')
+        }]);
+        _tvq.push(['trackPageView']);
+        var d = document,
+            g = d.createElement('script'),
+            s = d.getElementsByTagName('script')[0];
+        g.type = 'text/javascript';
+        g.defer = true;
+        g.async = true;
+        g.src = u + 'tv2track.js';
+        s.parentNode.insertBefore(g, s);
+    })();
+</script>
+<!-- End TVSquared Action Tracking Code -->
