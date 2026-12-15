@@ -149,12 +149,6 @@ body {
     text-align: center;
 }
 
-.accepted-payments li {
-    /* uses the uploaded payment-sprite file in root folder */
-    background: url('../../../payment-sprite.png');
-    background-repeat: no-repeat;
-}
-
 .accepted-payments .method5 {
     background-position: -200px 0;
 }
