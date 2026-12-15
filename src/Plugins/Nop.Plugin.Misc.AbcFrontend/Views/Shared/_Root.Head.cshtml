@@ -665,7 +665,6 @@
 
                 // Listen for page unload/navigation (confirmed bounce point)
                 window.addEventListener('beforeunload', checkAndReportBot, true);
-                window.addEventListener('unload', checkAndReportBot, true);
 
                 // Also check on visibility change (tab closed or switched)
                 document.addEventListener('visibilitychange', function() {
