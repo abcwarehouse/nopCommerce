@@ -25,8 +25,10 @@ namespace Nop.Plugin.Misc.AbcFrontend.Infrastructure
         private const int MaxDepth = 4;
         private const int MaxCollectionItems = 200;
 
+        // Local part: RFC 5322 "atext" characters only (no quotes, parentheses, semicolons, commas,
+        // backslashes, spaces or angle brackets). Domain: dot-separated labels with a 2+ letter TLD.
         private static readonly Regex EmailRegex = new(
-            @"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$",
+            @"^[A-Za-z0-9!#$%&'*+/=?^_`{|}~\-]+(\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~\-]+)*@([A-Za-z0-9](?:[A-Za-z0-9\-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$",
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         private static readonly ConcurrentDictionary<Type, PropertyInfo[]> PropertyCache = new();
@@ -60,6 +62,10 @@ namespace Nop.Plugin.Misc.AbcFrontend.Infrastructure
 
             foreach (var argument in context.ActionArguments)
             {
+                // Passwords are hashed and never echoed back, so they are not checked.
+                if (IsPasswordField(argument.Key))
+                    continue;
+
                 var problem = FindProblem(argument.Key, argument.Value, 0);
                 if (problem == null)
                     continue;
@@ -91,6 +97,10 @@ namespace Nop.Plugin.Misc.AbcFrontend.Infrastructure
             {
                 if (text.IndexOfAny(new[] { '<', '>' }) >= 0)
                     return (name, "angle brackets");
+
+                // Control characters (such as NUL) have no place in form text; tabs and line breaks are fine.
+                if (text.Any(c => char.IsControl(c) && c != '\t' && c != '\r' && c != '\n'))
+                    return (name, "control characters");
 
                 if (name.Contains("email", StringComparison.OrdinalIgnoreCase) &&
                     text.Length > 0 && !EmailRegex.IsMatch(text.Trim()))
@@ -125,7 +135,7 @@ namespace Nop.Plugin.Misc.AbcFrontend.Infrastructure
 
             foreach (var property in GetProperties(type))
             {
-                if (property.Name.Contains("password", StringComparison.OrdinalIgnoreCase))
+                if (IsPasswordField(property.Name))
                     continue;
 
                 object propertyValue;
@@ -144,6 +154,12 @@ namespace Nop.Plugin.Misc.AbcFrontend.Infrastructure
             }
 
             return null;
+        }
+
+        // Password, ConfirmPassword, OldPassword, NewPassword, etc. Any character set and length is allowed.
+        private static bool IsPasswordField(string name)
+        {
+            return name.Contains("password", StringComparison.OrdinalIgnoreCase);
         }
 
         private static PropertyInfo[] GetProperties(Type type)

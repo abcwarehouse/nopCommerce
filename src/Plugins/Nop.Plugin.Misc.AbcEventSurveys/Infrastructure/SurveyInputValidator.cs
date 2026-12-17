@@ -13,8 +13,10 @@ namespace Nop.Plugin.Misc.AbcEventSurveys.Infrastructure
         private const string AngleBracketMessage = "Please remove the < and > characters from this entry.";
         private const string EmailMessage = "Please enter a valid email address.";
 
+        // Local part: RFC 5322 "atext" characters only (no quotes, parentheses, semicolons, commas,
+        // backslashes, spaces or angle brackets). Domain: dot-separated labels with a 2+ letter TLD.
         private static readonly Regex EmailRegex = new(
-            @"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$",
+            @"^[A-Za-z0-9!#$%&'*+/=?^_`{|}~\-]+(\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~\-]+)*@([A-Za-z0-9](?:[A-Za-z0-9\-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$",
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         public static void Validate(SurveyPageModel model, ModelStateDictionary modelState)
