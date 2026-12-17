@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Nop.Plugin.Misc.AbcEventSurveys.Domain;
+using Nop.Plugin.Misc.AbcEventSurveys.Infrastructure;
 using Nop.Plugin.Misc.AbcEventSurveys.Models;
 using Nop.Plugin.Misc.AbcEventSurveys.Services;
 using Nop.Services.Logging;
@@ -76,6 +77,8 @@ namespace Nop.Plugin.Misc.AbcEventSurveys.Controllers
                 ModelState.AddModelError(nameof(SurveyPageModel.Email),
                     "This email address has already entered within the last 24 hours. Please try again later.");
             }
+
+            SurveyInputValidator.Validate(postedModel, ModelState);
 
             if (!ModelState.IsValid)
             {

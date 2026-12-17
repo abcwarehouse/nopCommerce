@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Nop.Services.Orders;
 using Microsoft.Extensions.Configuration;               // IConfiguration
 using Microsoft.AspNetCore.Builder;                     // IApplicationBuilder
+using Microsoft.AspNetCore.Mvc;                         // MvcOptions
 
 namespace Nop.Plugin.Misc.AbcFrontend.Infrastructure
 {
@@ -18,6 +19,12 @@ namespace Nop.Plugin.Misc.AbcFrontend.Infrastructure
         public void ConfigureServices(IServiceCollection services, IConfiguration configuration)
         {
             services.AddScoped<IWarrantyService, WarrantyService>();
+
+            // Reject angle brackets and malformed emails on storefront requests (see StorefrontInputFilter)
+            services.Configure<MvcOptions>(options =>
+            {
+                options.Filters.Add<Nop.Plugin.Misc.AbcFrontend.Infrastructure.StorefrontInputFilter>();
+            });
         }
 
         public int Order => 2;
