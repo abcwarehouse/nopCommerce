@@ -9,6 +9,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Logging;
 
@@ -42,6 +43,16 @@ namespace Nop.Plugin.Misc.AbcFrontend.Infrastructure
             // Admin product descriptions legitimately contain HTML, so the admin area is excluded.
             var area = context.RouteData.Values["area"]?.ToString();
             if (string.Equals(area, "Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                await next();
+                return;
+            }
+
+            // The event survey round-trips admin-written HTML (description, header) in hidden fields, so it
+            // validates only the visitor-entered fields itself (see SurveyInputValidator).
+            if (context.ActionDescriptor is ControllerActionDescriptor controllerDescriptor &&
+                (controllerDescriptor.ControllerTypeInfo.Namespace ?? string.Empty)
+                    .StartsWith("Nop.Plugin.Misc.AbcEventSurveys", StringComparison.Ordinal))
             {
                 await next();
                 return;
