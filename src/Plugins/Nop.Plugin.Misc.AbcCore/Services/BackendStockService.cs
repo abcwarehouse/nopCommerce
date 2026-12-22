@@ -188,12 +188,11 @@ namespace Nop.Plugin.Misc.AbcCore.Services
                             }
                             else
                             {
-                                // add shop & url information
+                                // add shop & url information: the store page is taken from the Storepoint locator
                                 stockResponse.ProductStocks[i].Shop = await _shopService.GetShopByIdAsync(shopAbc.ShopId);
-                                var urlRecords = await _urlRecordService.GetAllUrlRecordsAsync();
-                                stockResponse.ProductStocks[i].ShopUrl
-                                    = urlRecords.Where(u => u.EntityName == "Shop" && u.EntityId == shopAbc.ShopId)
-                                        .Select(u => u.Slug).FirstOrDefault();
+                                stockResponse.ProductStocks[i].ShopUrl =
+                                    await StorepointStoreUrls.GetWebsiteAsync(stockResponse.ProductStocks[i].Shop?.Name)
+                                    ?? "/store-locator";
                             }
                         }
                         return stockResponse;

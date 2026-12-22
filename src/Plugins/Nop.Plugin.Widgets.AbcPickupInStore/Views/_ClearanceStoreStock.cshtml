@@ -27,9 +27,9 @@ else
             {
                 string rowClass = (i % 2 == 0) ? "white-row" : "";
                 <tr class="@rowClass">
-                    <td class="start-col"> <span> <a style="text-decoration: underline" href="/@Model.ProductStocks[i].ShopUrl">  @Model.ProductStocks[i].Shop.Name </a></span></td>
+                    <td class="start-col"> <span> <a style="text-decoration: underline" href="@Model.ProductStocks[i].ShopUrl">  @Model.ProductStocks[i].Shop.Name </a></span></td>
                     <td class="center-col"> <span> @Model.ProductStocks[i].Quantity </span></td>
-                    <td class="end-col"> <span> <a style="text-decoration: underline" href="/@Model.ProductStocks[i].ShopUrl"> Display Address & Map </a></span></td>
+                    <td class="end-col"> <span> <a style="text-decoration: underline" href="@Model.ProductStocks[i].ShopUrl"> Display Address & Map </a></span></td>
                 </tr>
             }
         </tbody>
